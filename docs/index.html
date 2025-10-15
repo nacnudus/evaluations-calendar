@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <script type="text/javascript" src="https://www.gstatic.com/charts/loader.js"></script>
+  <script type="text/javascript">
+    google.charts.load("current", {packages:["calendar"]});
+    google.charts.setOnLoadCallback(initialize);
+
+    // 1. Move startDate to a global scope to maintain its state.
+    let startDate = new Date(2025, 9, 1);
+    let chart; // Keep a global reference to the chart
+    let options; // Keep a global reference to the options
+
+    function drawChart() {
+      const dataTable = new google.visualization.DataTable();
+      dataTable.addColumn({ type: 'date', id: 'Date' });
+      dataTable.addColumn({ type: 'number', id: 'Number' });
+
+      const currentDate = new Date(startDate);
+      if (document.getElementById('lagUnitSelect').value == "day") {
+        currentDate.setDate(currentDate.getDate() - document.getElementById('lagInputNumber').value);
+      } else if (document.getElementById('lagUnitSelect').value == "month") {
+        currentDate.setMonth(currentDate.getMonth() + 1 - document.getElementById('lagInputNumber').value);
+        currentDate.setDate(currentDate.getDate() - currentDate.getDate());
+      }
+
+      // Generate data rows going backward from the startDate
+      const dataRows = [];
+      for (let i = 0; i < document.getElementById('widthInputNumber').value; i++) {
+        dataRows.push([new Date(currentDate), 0]);
+        currentDate.setDate(currentDate.getDate() - 1);
+      }
+      // Add a specific entry for the start date itself
+      dataRows.push([new Date(startDate), 1]);
+
+      dataTable.addRows(dataRows);
+
+      // Only create new chart and options objects if they don't exist
+      if (!chart) {
+        chart = new google.visualization.Calendar(document.getElementById('calendar_basic'));
+        options = {
+          title: "Random Daily Data", // Title is now more generic
+          height: 350,
+        };
+      }
+
+      // Update the title to reflect the current year
+      options.title = `Random Daily Data for ${startDate.getFullYear()}`;
+
+      chart.draw(dataTable, options);
+    }
+
+    // 3. Create an initialization function to set up controls.
+    function initialize() {
+      // Draw the chart for the first time.
+      drawChart();
+
+      const decrementStartDateButton = document.getElementById('decrementStartDateButton');
+      decrementStartDateButton.addEventListener('click', () => {
+        // decrement the date by one day when clicked.
+        startDate.setDate(startDate.getDate() - 1);
+        // Redraw the chart with the new startDate.
+        drawChart();
+      });
+
+      const incrementStartDateButton = document.getElementById('incrementStartDateButton');
+      incrementStartDateButton.addEventListener('click', () => {
+        // Increment the date by one day when clicked.
+        startDate.setDate(startDate.getDate() + 1);
+        // Redraw the chart with the new startDate.
+        drawChart();
+      });
+
+      const widthInputNumber = document.getElementById('widthInputNumber');
+      widthInputNumber.addEventListener('input', () => {
+        // Redraw the chart with the new width.
+        drawChart();
+      });
+
+      const lagInputNumber = document.getElementById('lagInputNumber');
+      lagInputNumber.addEventListener('input', () => {
+        // Redraw the chart with the new lag.
+        drawChart();
+      });
+
+      const lagUnitSelect = document.getElementById('lagUnitSelect');
+      lagUnitSelect.addEventListener('input', () => {
+        // Redraw the chart with the new lag unit.
+        drawChart();
+      });
+    }
+  </script>
+</head>
+<body>
+  <button id="decrementStartDateButton">Decrement Start Date</button>
+  <button id="incrementStartDateButton">Increment Start Date</button>
+  <br>
+  <label for="widthInputNumber">Width</label>
+  <input id="widthInputNumber" type="number" min="1" value="91"/>
+  <br>
+  <label for="lagInputNumber">Lag</label>
+  <input id="lagInputNumber" type="number" min="1" value="7"/>
+  <br>
+  <label for="lagUnitSelect">Lag unit</label>
+  <select id="lagUnitSelect" value="day">
+	  <option value="day">day</option>
+	  <option value="month">month</option>
+  </select>
+  <div id="calendar_basic" style="width: 1000px; height: 350px;"></div>
+</body>
+</html>
